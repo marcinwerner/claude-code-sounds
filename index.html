@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code Sounds - konfigurator dźwięków</title>
+<meta name="description" content="Darmowy konfigurator dźwięków dla zdarzeń Claude Code (macOS + Windows). Klikasz, przypisujesz, generujesz config. Zero instalacji.">
+<style>
+  :root{--bg:#0E0D0B;--card:#1A1815;--card2:#211E1A;--border:#2A2825;--text:#FFFAF0;--muted:#9A958A;--dim:#6A655A;--accent:#D97757;--accent2:#FF8C42;--blue:#4A9BD9}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.55;min-height:100vh;display:flex;flex-direction:column}
+  .wrap{max-width:720px;margin:0 auto;padding:0 22px;width:100%}
+  header{background:linear-gradient(135deg,#FF6B4A 0%,#D97757 45%,#4A9BD9 100%);padding:48px 0 44px}
+  header .wrap{color:#fff}
+  header h1{font-size:32px;font-weight:750;letter-spacing:-0.02em}
+  header p{font-size:15px;opacity:.95;margin-top:8px;max-width:520px}
+  main{flex:1;padding:36px 0}
+  .lead{color:var(--muted);font-size:15px;margin-bottom:26px}
+  .lead strong{color:var(--text)}
+  .reco{font-size:13px;color:var(--accent2);margin:0 0 14px;display:flex;align-items:center;gap:7px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 20px;text-decoration:none;color:var(--text);transition:all .15s;display:block;position:relative}
+  .card:hover{border-color:var(--accent);background:var(--card2);transform:translateY(-3px)}
+  .card .os{font-size:30px;margin-bottom:10px}
+  .card h2{font-size:18px;font-weight:650}
+  .card p{font-size:13px;color:var(--muted);margin-top:6px}
+  .card .go{margin-top:14px;font-size:13px;font-weight:650;color:var(--accent2)}
+  .card.rec{border-color:var(--accent)}
+  .card .pill{position:absolute;top:14px;right:14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:rgba(217,119,87,.18);color:var(--accent2);padding:3px 8px;border-radius:20px;display:none}
+  .card.rec .pill{display:inline-block}
+  .how{margin-top:34px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 22px}
+  .how h3{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:12px}
+  .how ol{margin:0;padding-left:20px;font-size:14px;color:#D4CFC0}
+  .how li{margin-bottom:7px}
+  .how code{background:#080706;padding:1px 6px;border-radius:4px;font-size:12px;font-family:ui-monospace,monospace}
+  footer{border-top:1px solid var(--border);padding:22px 0;color:var(--dim);font-size:13px;text-align:center}
+  footer a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🔊 Claude Code Sounds</h1>
+    <p>Ustaw własne dźwięki dla zdarzeń Claude Code - usłysz gdy Claude skończył, czeka na Ciebie albo coś się wywaliło. Zero instalacji, działa w przeglądarce.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <p class="lead">Klikasz dźwięki, przypisujesz do zdarzeń (Stop, Notification, błąd, kompakt...), generujesz config i wklejasz swojemu Claude Code - <strong>on doda hooki do <code style="background:#080706;padding:1px 5px;border-radius:4px;font-size:12px">settings.json</code></strong>. Wybierz swój system:</p>
+
+    <p class="reco" id="reco"></p>
+
+    <div class="cards">
+      <a class="card" id="card-mac" href="macos.html">
+        <span class="pill">wykryto Twój system</span>
+        <div class="os">🍎</div>
+        <h2>macOS</h2>
+        <p>14 dźwięków systemowych (afplay). Prawdziwe dźwięki wbudowane - usłyszysz dokładnie to co zagra.</p>
+        <div class="go">Otwórz konfigurator →</div>
+      </a>
+      <a class="card" id="card-win" href="windows.html">
+        <span class="pill">wykryto Twój system</span>
+        <div class="os">🪟</div>
+        <h2>Windows</h2>
+        <p>13 dźwięków systemowych (PowerShell). Podgląd przez przeglądarkę + fallback syntezator.</p>
+        <div class="go">Otwórz konfigurator →</div>
+      </a>
+    </div>
+
+    <div class="how">
+      <h3>Jak to działa</h3>
+      <ol>
+        <li>Otwórz konfigurator dla swojego systemu</li>
+        <li>Posłuchaj dźwięków i przypisz je do zdarzeń</li>
+        <li>Kliknij "Generuj config"</li>
+        <li>Wklej polecenie swojemu Claude Code - doda hooki do <code>settings.json</code></li>
+        <li>Otwórz <code>/hooks</code> raz lub zrestartuj Claude Code</li>
+      </ol>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    open source (MIT) · zero zależności · made by <a href="https://marcinwerner.com">Marcin Werner</a><br>
+    <a href="https://github.com/marcinwerner/claude-code-sounds">github.com/marcinwerner/claude-code-sounds</a>
+  </div>
+</footer>
+
+<script>
+  // OS auto-detekcja - podświetl rekomendowany tool
+  const ua = navigator.userAgent + ' ' + (navigator.platform || '');
+  const isMac = /Mac|iPhone|iPad|iPod/i.test(ua);
+  const isWin = /Win/i.test(ua);
+  const reco = document.getElementById('reco');
+  if (isMac) {
+    document.getElementById('card-mac').classList.add('rec');
+    reco.textContent = '🍎 Wykryto macOS - rekomendowany konfigurator poniżej';
+  } else if (isWin) {
+    document.getElementById('card-win').classList.add('rec');
+    reco.textContent = '🪟 Wykryto Windows - rekomendowany konfigurator poniżej';
+  } else {
+    reco.textContent = 'Wybierz swój system operacyjny:';
+  }
+</script>
+</body>
+</html>

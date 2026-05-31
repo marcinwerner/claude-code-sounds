@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code - konfigurator dźwięków (Windows)</title>
+<style>
+  :root {
+    --bg: #0E0D0B; --card: #1A1815; --card2: #211E1A; --border: #2A2825;
+    --text: #FFFAF0; --muted: #9A958A; --dim: #6A655A;
+    --accent: #4A9BD9; --accent2: #42B0FF; --green: #5B9279; --red: #C85C5C; --amber: #D9A441;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.5; padding: 0 0 80px 0;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+  header {
+    background: linear-gradient(135deg, #0078D4 0%, #4A9BD9 50%, #42B0FF 100%);
+    padding: 32px 0; margin-bottom: 28px;
+  }
+  header .wrap { color: #fff; }
+  header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { font-size: 14px; opacity: 0.95; margin-top: 6px; }
+  h2 { font-size: 18px; font-weight: 650; margin: 32px 0 14px; letter-spacing: -0.01em; }
+  h2 .num { color: var(--accent2); font-family: ui-monospace, monospace; font-size: 14px; margin-right: 8px; }
+  .sub { color: var(--muted); font-size: 13px; margin: -8px 0 16px; }
+
+  .sounds { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .snd {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 10px; text-align: center; cursor: pointer; transition: all 0.15s; user-select: none;
+  }
+  .snd:hover { border-color: var(--accent); background: var(--card2); transform: translateY(-2px); }
+  .snd:active { transform: translateY(0); }
+  .snd .ico { font-size: 22px; margin-bottom: 6px; }
+  .snd .nm { font-size: 12px; font-weight: 600; word-break: break-word; }
+  .snd.playing { border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(66,176,255,0.3); }
+
+  .events { display: flex; flex-direction: column; gap: 10px; }
+  .ev {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+  }
+  .ev-info { min-width: 0; }
+  .ev-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ev-id { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700; color: var(--accent2); }
+  .ev-label { font-size: 14px; font-weight: 600; }
+  .ev-when { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .badge.zalecane { background: rgba(91,146,121,0.2); color: var(--green); }
+  .badge.opcjonalne { background: rgba(217,164,65,0.15); color: var(--amber); }
+  .badge.hałaśliwe { background: rgba(200,92,92,0.15); color: var(--red); }
+  .ev-ctrl { display: flex; align-items: center; gap: 8px; }
+  select {
+    background: var(--card2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit; cursor: pointer; min-width: 160px;
+  }
+  select:focus { outline: none; border-color: var(--accent); }
+  .play-btn {
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    width: 38px; height: 38px; border-radius: 8px; cursor: pointer; font-size: 15px; transition: all 0.15s; flex-shrink: 0;
+  }
+  .play-btn:hover { border-color: var(--accent); background: var(--accent); }
+
+  .gen-bar { display: flex; gap: 10px; margin: 8px 0 18px; flex-wrap: wrap; }
+  button.primary {
+    background: linear-gradient(135deg, #0078D4, #42B0FF); color: #fff; border: none;
+    padding: 12px 22px; border-radius: 10px; font-size: 14px; font-weight: 650; cursor: pointer; transition: transform 0.1s;
+  }
+  button.primary:hover { transform: translateY(-1px); }
+  button.ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 12px 18px; border-radius: 10px; font-size: 14px; cursor: pointer; }
+  button.ghost:hover { border-color: var(--accent); }
+  .out { display: none; }
+  .out.show { display: block; }
+  .out-block { margin-bottom: 18px; }
+  .out-block .lbl { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .copy { background: var(--card2); border: 1px solid var(--border); color: var(--accent2); font-size: 11px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .copy:hover { background: var(--accent); color: #fff; }
+  pre {
+    background: #080706; border: 1px solid var(--border); border-radius: 10px; padding: 14px; overflow-x: auto;
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 12px; line-height: 1.55;
+    color: #D4CFC0; white-space: pre-wrap; word-break: break-word;
+  }
+  .human { color: var(--accent2); font-weight: 600; }
+  .hint { background: rgba(74,155,217,0.08); border: 1px solid rgba(74,155,217,0.25); border-radius: 10px; padding: 14px 16px; font-size: 13px; color: #E0E8F0; margin-top: 10px; }
+  .hint strong { color: var(--accent2); }
+  .hint code { background: #080706; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+  .warn { background: rgba(217,164,65,0.08); border: 1px solid rgba(217,164,65,0.3); border-radius: 10px; padding: 14px 16px; font-size: 13px; color: #F0E4C8; margin: 14px 0; }
+  .warn strong { color: var(--amber); }
+  footer { color: var(--dim); font-size: 12px; text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🔊 Claude Code - konfigurator dźwięków (Windows)</h1>
+    <p>Kliknij dźwięki żeby posłuchać · przypisz je do zdarzeń · wygeneruj config · wklej swojemu Claude który to ustawi</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="warn">
+    <strong>⚙️ Wersja Windows.</strong> Dźwięki to systemowe pliki <code>.wav</code> z <code>C:\Windows\Media\</code>, grane przez PowerShell. Po kliknięciu kafelka tool próbuje zagrać <strong>prawdziwy dźwięk Windows</strong> - jeśli przeglądarka zablokuje dostęp do pliku, usłyszysz <strong>przybliżenie</strong> (syntezator), ale po ustawieniu w Claude zagra prawdziwy dźwięk systemowy.
+  </div>
+
+  <h2><span class="num">01</span>Biblioteka dźwięków</h2>
+  <p class="sub">Kliknij kafelek żeby usłyszeć. To standardowe dźwięki Windows 10/11.</p>
+  <div class="sounds" id="soundLib"></div>
+
+  <h2><span class="num">02</span>Mapowanie zdarzeń → dźwięki</h2>
+  <p class="sub">Wybierz dźwięk dla każdego zdarzenia. "🔇 cisza" = brak dźwięku. Przycisk ▶ gra wybrany.</p>
+  <div class="legend">
+    <span><span class="badge zalecane">zalecane</span> warto mieć</span>
+    <span><span class="badge opcjonalne">opcjonalne</span> wg uznania</span>
+    <span><span class="badge hałaśliwe">hałaśliwe</span> gra bardzo często - uwaga</span>
+  </div>
+  <div class="events" id="eventsList"></div>
+
+  <h2><span class="num">03</span>Generuj konfigurację</h2>
+  <div class="gen-bar">
+    <button class="primary" onclick="generate()">⚙️ Generuj config</button>
+    <button class="ghost" onclick="resetDefaults()">↺ Zalecane ustawienia</button>
+    <button class="ghost" onclick="silenceAll()">🔇 Wycisz wszystko</button>
+  </div>
+
+  <div class="out" id="output">
+    <div class="out-block">
+      <div class="lbl"><span>📋 Wklej to swojemu Claude Code (proste polecenie):</span><button class="copy" onclick="copyEl('humanOut')">kopiuj</button></div>
+      <pre class="human" id="humanOut"></pre>
+    </div>
+    <div class="out-block">
+      <div class="lbl"><span>🔧 Albo pełny blok JSON hooks (gotowy do wklejenia):</span><button class="copy" onclick="copyEl('jsonOut')">kopiuj</button></div>
+      <pre id="jsonOut"></pre>
+    </div>
+    <div class="hint">
+      <strong>Jak zastosować:</strong> plik konfiguracji jest tu: <code>C:\Users\TWOJA_NAZWA\.claude\settings.json</code>.<br>
+      <strong>Najprościej:</strong> skopiuj górne polecenie i wklej swojemu Claude Code w czacie - on doda hooki do <code>settings.json</code> (z backupem). Po zmianie otwórz raz <code>/hooks</code> lub zrestartuj Claude Code, żeby dźwięki się aktywowały.
+    </div>
+  </div>
+
+  <footer>
+    dźwięki = <code>C:\Windows\Media\</code> (PowerShell SoundPlayer) · self-contained (działa offline) · open source (MIT)<br>
+    made by <a href="https://marcinwerner.com" style="color:var(--accent);text-decoration:none;">Marcin Werner</a> · <a href="https://github.com/marcinwerner/claude-code-sounds" style="color:var(--accent);text-decoration:none;">github.com/marcinwerner/claude-code-sounds</a>
+  </footer>
+</div>
+
+<script>
+// ===== Windows system sounds (.wav w C:\Windows\Media\) =====
+// recipe = przybliżenie Web Audio (fallback gdy file:// zablokowane)
+const SOUNDS = {
+  "tada.wav":               { ico:"🎉", recipe:[{f:523,d:0.12},{f:659,d:0.12,delay:0.10},{f:784,d:0.30,delay:0.20}] },
+  "chimes.wav":             { ico:"🎐", recipe:[{f:1047,d:0.25,t:'sine'},{f:1319,d:0.25,delay:0.13,t:'sine'},{f:1568,d:0.40,delay:0.26,t:'sine'}] },
+  "ding.wav":               { ico:"🔔", recipe:[{f:1568,d:0.35,t:'sine'}] },
+  "chord.wav":              { ico:"🎹", recipe:[{f:523,d:0.5,t:'sine'},{f:659,d:0.5,t:'sine'},{f:784,d:0.5,t:'sine'}] },
+  "notify.wav":             { ico:"📣", recipe:[{f:880,d:0.12,t:'sine'},{f:1175,d:0.22,delay:0.12,t:'sine'}] },
+  "Windows Notify.wav":     { ico:"📬", recipe:[{f:1175,d:0.14,t:'sine'},{f:1568,d:0.26,delay:0.14,t:'sine'}] },
+  "Windows Ding.wav":       { ico:"🛎️", recipe:[{f:1319,d:0.30,t:'sine'}] },
+  "Windows Background.wav": { ico:"🌫️", recipe:[{f:660,d:0.30,t:'sine',gain:0.18}] },
+  "Windows Foreground.wav": { ico:"💡", recipe:[{f:880,d:0.25,t:'sine',gain:0.22}] },
+  "Windows Logon.wav":      { ico:"🟢", recipe:[{f:392,d:0.14},{f:523,d:0.14,delay:0.12},{f:659,d:0.14,delay:0.24},{f:784,d:0.28,delay:0.36}] },
+  "Windows Logoff.wav":     { ico:"🔴", recipe:[{f:784,d:0.14},{f:659,d:0.14,delay:0.12},{f:523,d:0.14,delay:0.24},{f:392,d:0.28,delay:0.36}] },
+  "Alarm01.wav":            { ico:"⏰", recipe:[{f:880,d:0.12,t:'square',gain:0.2},{f:880,d:0.12,delay:0.20,t:'square',gain:0.2},{f:880,d:0.12,delay:0.40,t:'square',gain:0.2}] },
+  "Ring01.wav":             { ico:"📞", recipe:[{f:800,d:0.1,t:'square',gain:0.18},{f:1000,d:0.1,delay:0.12,t:'square',gain:0.18},{f:800,d:0.1,delay:0.3,t:'square',gain:0.18},{f:1000,d:0.1,delay:0.42,t:'square',gain:0.18}] }
+};
+
+const EVENTS = [
+  { id:'Stop', label:'Claude skończył odpowiedź', when:'główny sygnał "gotowe, wróć do mnie"', rec:'zalecane', def:'tada.wav' },
+  { id:'Notification', label:'Claude czeka na Ciebie', when:'prośba o zgodę / pytanie / Twój input', rec:'zalecane', def:'notify.wav' },
+  { id:'PostToolUseFailure', label:'Narzędzie się wywaliło', when:'błąd komendy / edita', rec:'zalecane', def:'chord.wav' },
+  { id:'PermissionRequest', label:'Przed pytaniem o zgodę', when:'zanim pojawi się prompt o pozwolenie', rec:'opcjonalne', def:'ding.wav' },
+  { id:'SubagentStop', label:'Sub-agent skończył', when:'jeden z agentów zakończył pracę', rec:'opcjonalne', def:'' },
+  { id:'PostCompact', label:'Po kompaktowaniu', when:'kontekst skompaktowany', rec:'opcjonalne', def:'' },
+  { id:'SessionStart', label:'Start sesji', when:'nowa sesja / wznowienie', rec:'opcjonalne', def:'' },
+  { id:'SessionEnd', label:'Koniec sesji', when:'zamknięcie sesji', rec:'opcjonalne', def:'' },
+  { id:'PreCompact', label:'Przed kompaktowaniem', when:'tuż przed compact', rec:'opcjonalne', def:'' },
+  { id:'UserPromptSubmit', label:'Wysłałeś prompt', when:'po KAŻDYM Twoim message - gra bardzo często', rec:'hałaśliwe', def:'' }
+];
+
+// ===== Web Audio syntezator (fallback przybliżenie) =====
+let actx = null;
+function ctx() { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); return actx; }
+function synth(recipe) {
+  const c = ctx();
+  recipe.forEach(n => {
+    const t0 = c.currentTime + (n.delay || 0);
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = n.t || 'triangle';
+    osc.frequency.value = n.f;
+    const peak = n.gain || 0.3;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + n.d);
+    osc.connect(g); g.connect(c.destination);
+    osc.start(t0); osc.stop(t0 + n.d + 0.05);
+  });
+}
+
+// ===== Odtwarzanie: najpierw prawdziwy plik Windows, fallback synth =====
+let curAudio = null;
+function playSound(name, cardEl) {
+  const s = SOUNDS[name]; if (!s) return;
+  document.querySelectorAll('.snd.playing').forEach(e => e.classList.remove('playing'));
+  if (cardEl) { cardEl.classList.add('playing'); setTimeout(() => cardEl.classList.remove('playing'), 1200); }
+  if (curAudio) { try { curAudio.pause(); } catch(e){} curAudio = null; }
+  try {
+    curAudio = new Audio('file:///C:/Windows/Media/' + encodeURIComponent(name));
+    const p = curAudio.play();
+    if (p && p.catch) p.catch(() => synth(s.recipe));
+  } catch(e) { synth(s.recipe); }
+}
+
+// Build sound library
+const lib = document.getElementById('soundLib');
+Object.keys(SOUNDS).forEach(name => {
+  const d = document.createElement('div');
+  d.className = 'snd';
+  d.innerHTML = `<div class="ico">${SOUNDS[name].ico}</div><div class="nm">${name.replace('.wav','')}</div>`;
+  d.onclick = () => playSound(name, d);
+  lib.appendChild(d);
+});
+
+// Build events
+const evList = document.getElementById('eventsList');
+EVENTS.forEach(ev => {
+  const row = document.createElement('div');
+  row.className = 'ev';
+  const opts = ['<option value="">🔇 cisza</option>']
+    .concat(Object.keys(SOUNDS).map(n => `<option value="${n}" ${ev.def===n?'selected':''}>${SOUNDS[n].ico} ${n.replace('.wav','')}</option>`))
+    .join('');
+  row.innerHTML = `
+    <div class="ev-info">
+      <div class="ev-top"><span class="ev-id">${ev.id}</span><span class="badge ${ev.rec}">${ev.rec}</span></div>
+      <div class="ev-label">${ev.label}</div>
+      <div class="ev-when">${ev.when}</div>
+    </div>
+    <div class="ev-ctrl">
+      <select id="sel-${ev.id}">${opts}</select>
+      <button class="play-btn" onclick="playSel('${ev.id}')">▶</button>
+    </div>`;
+  evList.appendChild(row);
+});
+
+function playSel(id) { const v = document.getElementById('sel-'+id).value; if (v) playSound(v, null); }
+function resetDefaults() { EVENTS.forEach(ev => document.getElementById('sel-'+ev.id).value = ev.def || ''); document.getElementById('output').classList.remove('show'); }
+function silenceAll() { EVENTS.forEach(ev => document.getElementById('sel-'+ev.id).value = ''); }
+
+function winCmd(file) {
+  return `powershell -c "(New-Object Media.SoundPlayer 'C:\\Windows\\Media\\${file}').PlaySync()"`;
+}
+
+function generate() {
+  const hooks = {};
+  const humanParts = [];
+  EVENTS.forEach(ev => {
+    const sound = document.getElementById('sel-'+ev.id).value;
+    if (sound) {
+      hooks[ev.id] = [{ hooks: [{ type:'command', command: winCmd(sound), async:true, timeout:5 }] }];
+    }
+    humanParts.push(`${ev.id} → ${sound || 'cisza'}`);
+  });
+
+  document.getElementById('humanOut').textContent =
+    'Ustaw dźwięki Claude Code na Windows tak:\n' + humanParts.join('\n') +
+    '\n\nUżyj hooków PowerShell: powershell -c "(New-Object Media.SoundPlayer \'C:\\Windows\\Media\\<plik>\').PlaySync()" z async:true.\n' +
+    'Plik: C:\\Users\\<moja_nazwa>\\.claude\\settings.json. Zrób backup przed zmianą, zachowaj istniejące ustawienia.';
+  document.getElementById('jsonOut').textContent = JSON.stringify({ hooks }, null, 2);
+  document.getElementById('output').classList.add('show');
+  document.getElementById('output').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function copyEl(id) {
+  const t = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(t).then(() => {
+    const b = event.target; b.textContent = '✓ skopiowane';
+    setTimeout(() => { b.textContent = 'kopiuj'; }, 1500);
+  });
+}
+</script>
+</body>
+</html>
